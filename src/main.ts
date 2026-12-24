@@ -1,3 +1,9 @@
+import {
+    ajouterAuPanier,
+    retirerDuPanier,
+    nombreArticles,
+    totalPanier
+} from "./panier";
 import "./style.css";
 console.log("La boutique démarre")
 
@@ -51,6 +57,11 @@ function creerCarte(produit: Produit): HTMLElement {
         bouton.textContent = "Ajouter au panier";
     }
 
+    
+    bouton.addEventListener("click", () => {
+      panier = ajouterAuPanier(panier,produit);
+      afficherPanier();
+    });
     article.append(titre, prix, bouton);
 
     return article;
@@ -65,3 +76,41 @@ function afficherCatalogue(): void {
 }
 
 afficherCatalogue();
+let panier: LignePanier[] = [];
+
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+
+    const li = document.createElement("li");
+
+    li.textContent =
+        `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+    const bouton = document.createElement("button");
+
+    bouton.textContent = "Retirer";
+
+    bouton.addEventListener("click", () => {
+
+        panier = retirerDuPanier(panier, ligne.produit.id);
+
+        afficherPanier();
+
+    });
+
+    li.append(bouton);
+
+    return li;
+}
+
+function afficherPanier(): void {
+
+    listePanier.replaceChildren(
+        ...panier.map(creerLignePanier)
+    );
+
+    zoneTotal.textContent = formatPrix(totalPanier(panier));
+
+    compteur.textContent = String(nombreArticles(panier));
+
+}
+afficherPanier();
