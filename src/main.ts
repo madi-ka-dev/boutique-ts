@@ -2,6 +2,7 @@ import {
     ajouterAuPanier,
     retirerDuPanier,
     quantiteDans,
+    changerQuantite,
     nombreArticles,
     totalPanier
     
@@ -125,9 +126,25 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
     li.textContent =
         `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+const boutonMoins = document.createElement("button");
+boutonMoins.textContent = "-";
+boutonMoins.addEventListener("click", () => {
+  panier = changerQuantite(panier, ligne.produit.id, -1);
+  afficherPanier();
+  afficherCatalogue();
+});
+
+const boutonPlus = document.createElement("button");
+boutonPlus.textContent = "+";
+boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+boutonPlus.addEventListener("click", () => {
+  panier = changerQuantite(panier, ligne.produit.id, 1);
+  afficherPanier();
+  afficherCatalogue();
+});
 
     const bouton = document.createElement("button");
-
+    
     bouton.textContent = "Retirer";
 
     bouton.addEventListener("click", () => {
@@ -138,7 +155,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
     });
 
-    li.append(bouton);
+    li.append(boutonMoins, boutonPlus,bouton);
 
     return li;
 }
