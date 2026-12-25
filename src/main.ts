@@ -187,6 +187,8 @@ boutonPlus.addEventListener("click", () => {
 
 function afficherPanier(): void {
       sauvegarderPanier();
+        const boutonWhatsApp = document.querySelector<HTMLButtonElement>("#commander-whatsapp");
+  if (boutonWhatsApp) boutonWhatsApp.disabled = panier.length === 0;
   messagePanierVide.hidden = panier.length !== 0;
 
 boutonVider.disabled = panier.length === 0;
@@ -240,6 +242,26 @@ boutonVider.addEventListener("click", () => {
 
     }
 
+});
+const boutonWhatsApp = document.querySelector<HTMLButtonElement>("#commander-whatsapp")!;
+
+boutonWhatsApp.addEventListener("click", () => {
+  if (panier.length === 0) return;
+
+  const lignes = panier.map((ligne) =>
+    `- ${ligne.quantite} x ${ligne.produit.nom} : ${ligne.produit.prix * ligne.quantite} F CFA`
+  );
+
+  const total = panier.reduce((somme, ligne) => somme + ligne.produit.prix * ligne.quantite, 0);
+
+  const message = [
+    "Bonjour, je veux commander :",
+    ...lignes,
+    `Total : ${total} F CFA`
+  ].join("\n");
+
+  const numero = "221770000000";
+  window.open(`https://wa.me/${numero}?text=${encodeURIComponent(message)}`, "_blank");
 });
 
 
