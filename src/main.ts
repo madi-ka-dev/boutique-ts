@@ -44,7 +44,32 @@ const messagePanierVide =
 const boutonVider =
 
     trouver<HTMLButtonElement>("#vider-panier");
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+
+function chargerPanier(): LignePanier[] {
+  try {
+    const texte = localStorage.getItem(CLE_PANIER);
+    if (!texte) return [];
+    const lignes = JSON.parse(texte) as { id: number; quantite: number }[];
+    return lignes.flatMap((ligne) => {
+      const produit = produits.find((p) => p.id === ligne.id);
+      if (!produit) return [];
+      return [{ produit, quantite: Math.min(ligne.quantite, produit.stock) }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function sauvegarderPanier(): void {
+  const lignes = panier.map((ligne) => ({
+    id: ligne.produit.id,
+    quantite: ligne.quantite
+  }));
+  localStorage.setItem(CLE_PANIER, JSON.stringify(lignes));
+}
+
+let panier: LignePanier[] = chargerPanier();
 function creerCarte(produit: Produit): HTMLElement {
 
     const article = document.createElement("article");
@@ -161,6 +186,7 @@ boutonPlus.addEventListener("click", () => {
 }
 
 function afficherPanier(): void {
+      sauvegarderPanier();
   messagePanierVide.hidden = panier.length !== 0;
 
 boutonVider.disabled = panier.length === 0;
