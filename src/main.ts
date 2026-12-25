@@ -52,7 +52,7 @@ function chargerPanier(): LignePanier[] {
     if (!texte) return [];
     const lignes = JSON.parse(texte) as { id: number; quantite: number }[];
     return lignes.flatMap((ligne) => {
-      const produit = produits.find((p) => p.id === ligne.id);
+      const produit = catalogue.find((p) => p.id === ligne.id);
       if (!produit) return [];
       return [{ produit, quantite: Math.min(ligne.quantite, produit.stock) }];
     });
