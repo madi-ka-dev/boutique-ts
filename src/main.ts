@@ -1,8 +1,10 @@
 import {
     ajouterAuPanier,
     retirerDuPanier,
+    quantiteDans,
     nombreArticles,
     totalPanier
+    
 } from "./panier";
 import "./style.css";
 console.log("La boutique démarre")
@@ -41,7 +43,7 @@ const messagePanierVide =
 const boutonVider =
 
     trouver<HTMLButtonElement>("#vider-panier");
-
+let panier: LignePanier[] = [];
 function creerCarte(produit: Produit): HTMLElement {
 
     const article = document.createElement("article");
@@ -68,13 +70,34 @@ function creerCarte(produit: Produit): HTMLElement {
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier,produit);
       afficherPanier();
+      afficherCatalogue();
+      
     });
-    article.append(titre, prix, bouton);
+        const reste = produit.stock - quantiteDans(panier, produit.id);
+    const ligneStock = document.createElement("p");
+    if (produit.stock === 0) {
+      ligneStock.textContent = "Rupture de stock";
+    } else if (reste === 0) {
+      ligneStock.textContent = "Tout le stock est dans votre panier";
+    } else if (reste <= 3) {
+      ligneStock.textContent = `Plus que ${reste} disponible(s)`;
+    } else {
+      ligneStock.textContent = `En stock : ${reste}`;
+    }
+    if (produit.stock === 0) {
+  bouton.textContent = "Épuisé";
+  bouton.disabled = true;
+} else if (reste === 0) {
+  bouton.textContent = "Stock atteint";
+  bouton.disabled = true;
+}
+    article.append(titre, prix, ligneStock, bouton);
 
     return article;
 }
 
 function afficherCatalogue(): void {
+    
 
     const produits = produitsAffiches();
 
@@ -94,7 +117,7 @@ function afficherCatalogue(): void {
 }
 
 afficherCatalogue();
-let panier: LignePanier[] = [];
+
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
@@ -175,3 +198,5 @@ boutonVider.addEventListener("click", () => {
     }
 
 });
+
+
